@@ -2,15 +2,13 @@
 """
 Main application workflow for LAP eligibility assessment.
 
-The deterministic Python assessment is always authoritative.
-The LangChain agent invokes the assessment tool, but its
-free-form explanation is not used for financial decisions.
+The LangChain agent invokes the assessment tool.
+The deterministic Python assessment is authoritative and
+generates the final customer-facing financial explanation.
 """
 
 from lap_eligibility_agent.services.agent import build_agent
-from lap_eligibility_agent.services.extraction import (
-    extract_customer_details,
-)
+from lap_eligibility_agent.services.extraction import extract_customer_details
 from lap_eligibility_agent.services.schemas import (
     get_missing_fields,
     get_missing_field_labels,
@@ -19,7 +17,7 @@ from lap_eligibility_agent.services.assessment import assess_loan
 
 
 def format_assessment(result: dict) -> str:
-    """Create a reliable explanation from deterministic results."""
+    """Generate a financially reliable explanation from Python results."""
 
     checks = result["policy_checks"]
     ltv = checks["ltv"]
@@ -58,7 +56,7 @@ def format_assessment(result: dict) -> str:
             f"against a maximum of ₹{foir['maximum_total_emi']:,.2f}."
         ),
         (
-            f"   Available EMI capacity after existing obligations: "
+            "   Available EMI capacity after existing obligations: "
             f"₹{foir['available_emi']:,.2f}."
         ),
         (
@@ -69,15 +67,9 @@ def format_assessment(result: dict) -> str:
     ]
 
     if failed:
-        lines.extend([
-            "",
-            "Failed policies: " + ", ".join(failed),
-        ])
+        lines.extend(["", "Failed policies: " + ", ".join(failed)])
     else:
-        lines.extend([
-            "",
-            "All three lending policies are satisfied.",
-        ])
+        lines.extend(["", "All three lending policies are satisfied."])
 
     lines.extend([
         "",
@@ -87,27 +79,12 @@ def format_assessment(result: dict) -> str:
     return "\n".join(lines)
 
 
-def process_customer_message(
-    message: str,
-    callbacks=None,
-) -> dict:
-    """
-    Extract customer information, request missing details,
-    and run the LangChain assessment agent.
+def process_customer_message(message: str, callbacks=None) -> dict:
+    """Extract details, request missing information, and assess eligibility."""
 
-    Optional callbacks track actual LLM and tool invocations
-    for structured request-level logging.
-    """
-
-    # Extract applicant details and track the extraction LLM call.
-    details = extract_customer_details(
-        message,
-        callbacks=callbacks,
-    )
-
+    details = extract_customer_details(message, callbacks=callbacks)
     missing_fields = get_missing_fields(details)
 
-    # Never assess an application with missing mandatory information.
     if missing_fields:
         labels = get_missing_field_labels(details)
 
@@ -138,9 +115,11 @@ def process_customer_message(
         "annual_interest_rate": interest_rate,
     }
 
-    # Invoke the LangChain agent and track its actual model/tool calls.
-    # The agent is instructed to call our custom assessment tool.
-    # Its free-form response is not trusted for financial decisions.
+    # Calculate the authoritative result using deterministic Python.
+    result = assess_loan(**customer_data)
+
+    # Invoke the LangChain agent. It must call the custom assessment tool.
+    # The free-form response is deliberately not used for financial figures.
     agent = build_agent()
 
     agent.invoke(
@@ -150,17 +129,14 @@ def process_customer_message(
                     "role": "user",
                     "content": (
                         "Assess this complete LAP application. "
-                        "Call the assessment tool with these exact values: "
-                        + str(customer_data)
+                        "Call assess_loan_tool with these exact values: "
+                        f"{customer_data}. Explain the result from the tool."
                     ),
                 }
             ]
         },
         config={"callbacks": callbacks} if callbacks else None,
     )
-
-    # Independently produce the authoritative deterministic result.
-    result = assess_loan(**customer_data)
 
     return {
         "status": "assessment_complete",

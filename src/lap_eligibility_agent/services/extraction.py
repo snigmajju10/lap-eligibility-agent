@@ -50,7 +50,49 @@ def find_amount(message: str, patterns: list[str]) -> float | None:
 
     for cue in patterns:
         pattern = re.compile(
-            cue + r"[^0-9]{0,35}" + AMOUNT_PATTERN,
+            cue + r"[^0-9.;]{0,35}" + AMOUNT_PATTERN,
+            re.IGNORECASE,
+        )
+
+        match = pattern.search(message)
+
+        if match:
+            return convert_to_inr(match.group(1), match.group(2))
+
+    return None
+
+
+def find_existing_emi(message: str) -> float | None:
+    """Extract existing EMI when the amount appears before or after its description."""
+
+    before_patterns = [
+        AMOUNT_PATTERN
+        + r"\s*(?:rupees?)?\s+"
+        + r"(?:in|as|towards|for)\s+(?:my\s+)?"
+        + r"existing\s+(?:monthly\s+)?emis?\b",
+
+        AMOUNT_PATTERN
+        + r"\s+(?:of\s+)?"
+        + r"(?:rupees?\s+)?"
+        + r"(?:is\s+)?"
+        + r"my\s+existing\s+(?:monthly\s+)?emis?\b",
+    ]
+
+    for pattern in before_patterns:
+        match = re.search(pattern, message, re.IGNORECASE)
+
+        if match:
+            return convert_to_inr(match.group(1), match.group(2))
+
+    after_patterns = [
+        r"\bexisting\s+(?:monthly\s+)?emis?",
+        r"\bcurrent\s+emis?",
+        r"\bexisting\s+loan\s+emis?",
+    ]
+
+    for cue in after_patterns:
+        pattern = re.compile(
+            cue + r"[^0-9.;]{0,35}" + AMOUNT_PATTERN,
             re.IGNORECASE,
         )
 
@@ -63,15 +105,7 @@ def find_amount(message: str, patterns: list[str]) -> float | None:
 
 
 def extract_property_location(message: str) -> str | None:
-    """
-    Extract a property location when explicitly stated.
-
-    Examples:
-    - Property is worth 90 lakh in Pune -> Pune
-    - Property located in Mumbai -> Mumbai
-
-    Does not infer a location from a financial amount.
-    """
+    """Extract a property location when explicitly stated."""
 
     patterns = [
         r"\bproperty\b.{0,120}?\b(?:in|at)\s+"
@@ -104,21 +138,18 @@ def extract_financial_details(message: str) -> dict:
         ],
     )
 
-    existing_emi = find_amount(
-        message,
-        [
-            r"existing\s+(?:monthly\s+)?emi",
-            r"current\s+emi",
-            r"existing\s+loan\s+emi",
-        ],
-    )
+    existing_emi = find_existing_emi(message)
 
+    # Explicit statements that the applicant has no existing EMIs
+    # mean zero, not missing information.
     if existing_emi is None:
         no_emi_phrases = [
-            r"\bno existing emi\b",
-            r"\bno current emi\b",
-            r"\bno existing loans\b",
-            r"\bno other loan obligations\b",
+            r"\bno\s+(?:other\s+)?existing\s+(?:monthly\s+)?emis?\b",
+            r"\bno\s+current\s+(?:monthly\s+)?emis?\b",
+            r"\bno\s+emis?\b",
+            r"\bno\s+existing\s+loans\b",
+            r"\bno\s+other\s+loan\s+obligations\b",
+            r"\bdo\s+not\s+have\s+any\s+(?:existing\s+)?(?:monthly\s+)?emis?\b",
         ]
 
         if any(
@@ -160,7 +191,6 @@ def extract_financial_details(message: str) -> dict:
             re.IGNORECASE,
         )
 
-    # Recognise: age 27, aged 27, 27 years old, and 27-year-old.
     age_patterns = [
         r"(?:age\s*(?:is|of)?\s*|aged\s*)(\d{1,2})\b",
         r"\b(\d{1,2})\s+years?\s+old\b",
