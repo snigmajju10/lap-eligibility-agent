@@ -1,77 +1,116 @@
 {
-  "total": 10,
-  "correct": 10,
-  "accuracy_percent": 100.0,
-  "results": [
-    {
-      "id": "E01",
-      "description": "Standard eligible salaried applicant",
-      "expected": true,
-      "actual": true,
-      "correct": true
-    },
-    {
-      "id": "E02",
-      "description": "FOIR failure",
-      "expected": false,
-      "actual": false,
-      "correct": true
-    },
-    {
-      "id": "E03",
-      "description": "LTV failure",
-      "expected": false,
-      "actual": false,
-      "correct": true
-    },
-    {
-      "id": "E04",
-      "description": "Age at maturity failure",
-      "expected": false,
-      "actual": false,
-      "correct": true
-    },
-    {
-      "id": "E05",
-      "description": "Exact LTV boundary",
-      "expected": true,
-      "actual": true,
-      "correct": true
-    },
-    {
-      "id": "E06",
-      "description": "Exact age maturity boundary",
-      "expected": true,
-      "actual": true,
-      "correct": true
-    },
-    {
-      "id": "E07",
-      "description": "Zero existing EMI",
-      "expected": true,
-      "actual": true,
-      "correct": true
-    },
-    {
-      "id": "E08",
-      "description": "Existing EMI already exceeds FOIR limit",
-      "expected": false,
-      "actual": false,
-      "correct": true
-    },
-    {
-      "id": "E09",
-      "description": "Income too low for proposed EMI",
-      "expected": false,
-      "actual": false,
-      "correct": true
-    },
-    {
-      "id": "E10",
-      "description": "All policies satisfied with longer tenure",
-      "expected": true,
-      "actual": true,
-      "correct": true
-    }
-  ]
+  "policy_evaluation": {
+    "total": 10,
+    "correct": 10,
+    "accuracy_percent": 100.0,
+    "results": [
+      {
+        "id": "E01",
+        "description": "Standard eligible salaried applicant",
+        "expected": true,
+        "actual": true,
+        "correct": true
+      },
+      {
+        "id": "E02",
+        "description": "FOIR failure",
+        "expected": false,
+        "actual": false,
+        "correct": true
+      },
+      {
+        "id": "E03",
+        "description": "LTV failure",
+        "expected": false,
+        "actual": false,
+        "correct": true
+      },
+      {
+        "id": "E04",
+        "description": "Age at maturity failure",
+        "expected": false,
+        "actual": false,
+        "correct": true
+      },
+      {
+        "id": "E05",
+        "description": "Exact LTV boundary",
+        "expected": true,
+        "actual": true,
+        "correct": true
+      },
+      {
+        "id": "E06",
+        "description": "Exact age maturity boundary",
+        "expected": true,
+        "actual": true,
+        "correct": true
+      },
+      {
+        "id": "E07",
+        "description": "Zero existing EMI",
+        "expected": true,
+        "actual": true,
+        "correct": true
+      },
+      {
+        "id": "E08",
+        "description": "Existing EMI already exceeds FOIR limit",
+        "expected": false,
+        "actual": false,
+        "correct": true
+      },
+      {
+        "id": "E09",
+        "description": "Income too low for proposed EMI",
+        "expected": false,
+        "actual": false,
+        "correct": true
+      },
+      {
+        "id": "E10",
+        "description": "All policies satisfied with longer tenure",
+        "expected": true,
+        "actual": true,
+        "correct": true
+      }
+    ]
+  },
+  "completeness_evaluation": {
+    "total": 2,
+    "correct": 2,
+    "accuracy_percent": 100.0,
+    "results": [
+      {
+        "id": "M01",
+        "description": "Missing applicant age",
+        "expected_missing": [
+          "current_age"
+        ],
+        "actual_missing": [
+          "current_age"
+        ],
+        "correct": true
+      },
+      {
+        "id": "M02",
+        "description": "Missing income and property value",
+        "expected_missing": [
+          "monthly_income",
+          "property_value"
+        ],
+        "actual_missing": [
+          "monthly_income",
+          "property_value"
+        ],
+        "correct": true
+      }
+    ]
+  },
+  "overall": {
+    "total": 12,
+    "correct": 12,
+    "accuracy_percent": 100.0
+  },
+  "note": "These checks evaluate deterministic policy decisions and required-field validation. They do not measure LLM extraction or agent accuracy."
 }

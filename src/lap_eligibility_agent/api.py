@@ -9,9 +9,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from lap_eligibility_agent.services.logging_config import configure_logging
-from lap_eligibility_agent.services.loan_service import (
-    process_customer_message,
-)
+from lap_eligibility_agent.services.loan_service import process_customer_message
+from lap_eligibility_agent.services.metrics import RequestMetrics
 
 
 configure_logging()
@@ -61,10 +60,11 @@ def health_check():
 
 @app.post("/assess", response_model=AssessmentResponse)
 def assess_application(request: AssessmentRequest):
-    """Assess a customer's LAP application."""
+    """Assess a customer's LAP application with request-level metrics."""
 
     request_id = str(uuid.uuid4())
     start_time = time.perf_counter()
+    metrics = RequestMetrics()
 
     logger.info(
         "Assessment request started",
@@ -77,7 +77,10 @@ def assess_application(request: AssessmentRequest):
     )
 
     try:
-        result = process_customer_message(request.message)
+        result = process_customer_message(
+            request.message,
+            callbacks=[metrics],
+        )
 
         latency_ms = round(
             (time.perf_counter() - start_time) * 1000,
@@ -89,12 +92,8 @@ def assess_application(request: AssessmentRequest):
             extra={
                 "request_id": request_id,
                 "latency_ms": latency_ms,
-                "llm_calls": 1 if result["status"] == "assessment_complete" else 1,
-                "tools_called": (
-                    ["assess_loan_tool"]
-                    if result["status"] == "assessment_complete"
-                    else []
-                ),
+                "llm_calls": metrics.llm_calls,
+                "tools_called": metrics.tools_called,
                 "status": result["status"],
             },
         )
@@ -102,17 +101,44 @@ def assess_application(request: AssessmentRequest):
         return result
 
     except ValueError as error:
+        latency_ms = round(
+            (time.perf_counter() - start_time) * 1000,
+            2,
+        )
+
         logger.warning(
             "Invalid assessment input",
-            extra={"request_id": request_id},
+            extra={
+                "request_id": request_id,
+                "latency_ms": latency_ms,
+                "llm_calls": metrics.llm_calls,
+                "tools_called": metrics.tools_called,
+                "status": "invalid_input",
+            },
         )
-        raise HTTPException(status_code=400, detail=str(error)) from error
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error
 
     except Exception:
+        latency_ms = round(
+            (time.perf_counter() - start_time) * 1000,
+            2,
+        )
+
         logger.exception(
             "Assessment failed",
-            extra={"request_id": request_id},
+            extra={
+                "request_id": request_id,
+                "latency_ms": latency_ms,
+                "llm_calls": metrics.llm_calls,
+                "tools_called": metrics.tools_called,
+                "status": "failed",
+            },
         )
+
         raise HTTPException(
             status_code=500,
             detail="Assessment failed. Check application logs.",

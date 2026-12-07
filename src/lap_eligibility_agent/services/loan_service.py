@@ -87,16 +87,27 @@ def format_assessment(result: dict) -> str:
     return "\n".join(lines)
 
 
-def process_customer_message(message: str) -> dict:
+def process_customer_message(
+    message: str,
+    callbacks=None,
+) -> dict:
     """
     Extract customer information, request missing details,
     and run the LangChain assessment agent.
+
+    Optional callbacks track actual LLM and tool invocations
+    for structured request-level logging.
     """
 
-    details = extract_customer_details(message)
+    # Extract applicant details and track the extraction LLM call.
+    details = extract_customer_details(
+        message,
+        callbacks=callbacks,
+    )
 
     missing_fields = get_missing_fields(details)
 
+    # Never assess an application with missing mandatory information.
     if missing_fields:
         labels = get_missing_field_labels(details)
 
@@ -127,7 +138,8 @@ def process_customer_message(message: str) -> dict:
         "annual_interest_rate": interest_rate,
     }
 
-    # Invoke the LangChain agent, which calls our assessment tool.
+    # Invoke the LangChain agent and track its actual model/tool calls.
+    # The agent is instructed to call our custom assessment tool.
     # Its free-form response is not trusted for financial decisions.
     agent = build_agent()
 
@@ -143,7 +155,8 @@ def process_customer_message(message: str) -> dict:
                     ),
                 }
             ]
-        }
+        },
+        config={"callbacks": callbacks} if callbacks else None,
     )
 
     # Independently produce the authoritative deterministic result.
