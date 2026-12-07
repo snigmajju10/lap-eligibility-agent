@@ -1,0 +1,30 @@
+[project]
+name = "lap-eligibility-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Snigdham Majumder", email = "smaj0009@student.monash.edu" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "langchain>=1.5.2",
+    "langchain-ollama>=1.2.0",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+lap-eligibility-agent = "lap_eligibility_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,113 @@
+
+[
+  {
+    "id": "E01",
+    "description": "Standard eligible salaried applicant",
+    "monthly_income": 200000,
+    "existing_emi": 20000,
+    "property_value": 10000000,
+    "requested_loan": 4000000,
+    "tenure_years": 15,
+    "current_age": 35,
+    "expected_eligible": true
+  },
+  {
+    "id": "E02",
+    "description": "FOIR failure",
+    "monthly_income": 120000,
+    "existing_emi": 18000,
+    "property_value": 9000000,
+    "requested_loan": 5000000,
+    "tenure_years": 15,
+    "current_age": 27,
+    "expected_eligible": false
+  },
+  {
+    "id": "E03",
+    "description": "LTV failure",
+    "monthly_income": 300000,
+    "existing_emi": 10000,
+    "property_value": 5000000,
+    "requested_loan": 4000000,
+    "tenure_years": 10,
+    "current_age": 35,
+    "expected_eligible": false
+  },
+  {
+    "id": "E04",
+    "description": "Age at maturity failure",
+    "monthly_income": 300000,
+    "existing_emi": 10000,
+    "property_value": 10000000,
+    "requested_loan": 3000000,
+    "tenure_years": 15,
+    "current_age": 55,
+    "expected_eligible": false
+  },
+  {
+    "id": "E05",
+    "description": "Exact LTV boundary",
+    "monthly_income": 300000,
+    "existing_emi": 10000,
+    "property_value": 10000000,
+    "requested_loan": 6000000,
+    "tenure_years": 10,
+    "current_age": 35,
+    "expected_eligible": true
+  },
+  {
+    "id": "E06",
+    "description": "Exact age maturity boundary",
+    "monthly_income": 300000,
+    "existing_emi": 10000,
+    "property_value": 10000000,
+    "requested_loan": 3000000,
+    "tenure_years": 15,
+    "current_age": 50,
+    "expected_eligible": true
+  },
+  {
+    "id": "E07",
+    "description": "Zero existing EMI",
+    "monthly_income": 150000,
+    "existing_emi": 0,
+    "property_value": 8000000,
+    "requested_loan": 3000000,
+    "tenure_years": 15,
+    "current_age": 30,
+    "expected_eligible": true
+  },
+  {
+    "id": "E08",
+    "description": "Existing EMI already exceeds FOIR limit",
+    "monthly_income": 100000,
+    "existing_emi": 60000,
+    "property_value": 10000000,
+    "requested_loan": 1000000,
+    "tenure_years": 10,
+    "current_age": 35,
+    "expected_eligible": false
+  },
+  {
+    "id": "E09",
+    "description": "Income too low for proposed EMI",
+    "monthly_income": 50000,
+    "existing_emi": 5000,
+    "property_value": 10000000,
+    "requested_loan": 2000000,
+    "tenure_years": 10,
+    "current_age": 30,
+    "expected_eligible": false
+  },
+  {
+    "id": "E10",
+    "description": "All policies satisfied with longer tenure",
+    "monthly_income": 250000,
+    "existing_emi": 25000,
+    "property_value": 12000000,
+    "requested_loan": 4000000,
+    "tenure_years": 20,
+    "current_age": 35,
+    "expected_eligible": true
+  }
+]
